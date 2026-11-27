@@ -91,7 +91,12 @@
           status.textContent = json.error || FALLBACK;
         }
       } catch {
-        status.textContent = "We couldn't send that. Check your connection and try again, or email proj.stemulate@gmail.com.";
+        // No answer: only an offline browser is the visitor's connection. Otherwise
+        // the Academy didn't answer (asleep or down), which isn't their fault.
+        status.textContent =
+          navigator.onLine === false
+            ? "We couldn't send that. Check your connection and try again, or email proj.stemulate@gmail.com."
+            : FALLBACK;
       } finally {
         clearTimeout(slow);
         button.disabled = false;

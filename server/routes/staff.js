@@ -32,11 +32,20 @@ router.use((req, res, next) => {
 export const PASSKEY_MIN = 10;
 // bcrypt only uses the first 72 bytes.
 export const PASSKEY_MAX_BYTES = 72;
-// Wrong tries in 15 minutes before a centre's sign-in waits: from one address,
-// and for the centre from anywhere (so guessing from many addresses is slow too).
+// Wrong tries in 15 minutes before a centre's sign-in waits, counted for each
+// address only. There is no limit for the centre as a whole: it would let anyone
+// keep a centre's staff locked out by sending wrong passkeys from a few
+// addresses (counters are per address, never global).
 const LOCKOUT_PER_ADDRESS = 5;
-const LOCKOUT_PER_CENTRE = 30;
 const SIGN_IN_ERROR = "That passkey isn't right for this centre. Ask a STEMulate admin if you don't have it.";
+// A refused passkey, or a locked sign-in, answers after about a second.
+const REFUSED_DELAY_MS = 1000;
+
+/** Answers a refused sign-in after REFUSED_DELAY_MS. */
+async function refuse(res, status, error) {
+  await new Promise((resolve) => setTimeout(resolve, REFUSED_DELAY_MS));
+  res.status(status).json({ error });
+}
 
 // Compared against when the centre has no passkey, so that takes as long as a wrong one.
 const DUMMY_HASH = bcrypt.hashSync("not-a-real-passkey", 10);
@@ -67,7 +76,7 @@ router.post("/login", route(async (req, res) => {
   const centreId = Number(req.body?.centreId);
   const passkey = typeof req.body?.passkey === "string" ? req.body.passkey : "";
   if (!Number.isSafeInteger(centreId) || centreId <= 0) return res.status(400).json({ error: "Pick your centre." });
-  if (!passkey || Buffer.byteLength(passkey, "utf8") > 200) return res.status(401).json({ error: SIGN_IN_ERROR });
+  if (!passkey || Buffer.byteLength(passkey, "utf8") > 200) return refuse(res, 401, SIGN_IN_ERROR);
 
   const centre = await rpc("stem_centre_for_login", { p_org_id: centreId });
   if (!centre) return res.status(400).json({ error: "Pick your centre." });
@@ -79,17 +88,18 @@ router.post("/login", route(async (req, res) => {
     p_org_id: centreId,
     p_client: hashToken(clientKey(req)),
     p_max_client: LOCKOUT_PER_ADDRESS,
-    p_max_centre: LOCKOUT_PER_CENTRE,
+    // null turns off the function's limit for the centre as a whole (above).
+    p_max_centre: null,
   });
-  if (attempt.locked) return res.status(429).json({ error: "Too many wrong tries. Wait 15 minutes and try again." });
+  if (attempt.locked) return refuse(res, 429, "Too many wrong tries. Wait 15 minutes and try again.");
 
   const matches = await bcrypt.compare(passkey, centre.passkey_hash ?? DUMMY_HASH);
-  if (!centre.passkey_hash || !matches) return res.status(401).json({ error: SIGN_IN_ERROR });
+  if (!centre.passkey_hash || !matches) return refuse(res, 401, SIGN_IN_ERROR);
 
   // Only while that passkey is still the centre's (an admin may have changed
   // it while it was being checked).
   if (!(await createCentreSession(res, centreId, centre.passkey_hash))) {
-    return res.status(401).json({ error: SIGN_IN_ERROR });
+    return refuse(res, 401, SIGN_IN_ERROR);
   }
   await rpc("stem_centre_login_succeeded", { p_attempt_id: attempt.attempt_id });
   res.json({ centre: publicCentre(centre) });

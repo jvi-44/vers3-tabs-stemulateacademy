@@ -203,13 +203,43 @@ test("wrong passkeys and the lockout", async (t) => {
     assert.equal((await srv.client().post("/api/staff/login", { centreId: other.id, passkey: other.passkey })).status, 200);
   });
 
-  await t.test("30 wrong tries for a centre from anywhere lock it too", async () => {
+  // A limit for the whole centre would let anyone keep its staff locked out by
+  // sending wrong passkeys from a few addresses (BugHunt v4 V4-06).
+  await t.test("wrong tries from other addresses never lock out the right passkey", async () => {
     const centre = await addCentre();
     await srv.sql(
-      "INSERT INTO centre_login_attempts (org_id, client, success) SELECT $1, 'elsewhere-' || g, false FROM generate_series(1, 30) g",
+      "INSERT INTO centre_login_attempts (org_id, client, success) SELECT $1, 'elsewhere-' || g, false FROM generate_series(1, 100) g",
       [centre.id],
     );
+    assert.equal((await srv.client().post("/api/staff/login", { centreId: centre.id, passkey: centre.passkey })).status, 200);
+  });
+
+  await t.test("however many wrong tries come from elsewhere, one address still gets only 5", async () => {
+    const centre = await addCentre();
+    await srv.sql(
+      "INSERT INTO centre_login_attempts (org_id, client, success) SELECT $1, 'elsewhere-' || g, false FROM generate_series(1, 100) g",
+      [centre.id],
+    );
+    const wrong = await Promise.all(
+      Array.from({ length: 5 }, () => srv.client().post("/api/staff/login", { centreId: centre.id, passkey: WRONG })),
+    );
+    assert.deepEqual(wrong.map((r) => r.status), [401, 401, 401, 401, 401]);
     assert.equal((await srv.client().post("/api/staff/login", { centreId: centre.id, passkey: centre.passkey })).status, 429);
+  });
+
+  await t.test("a refused passkey, and a locked sign-in, answer after about a second", async () => {
+    const centre = await addCentre();
+    const timed = async (passkey) => {
+      const started = performance.now();
+      const res = await srv.client().post("/api/staff/login", { centreId: centre.id, passkey });
+      return { status: res.status, ms: Math.round(performance.now() - started) };
+    };
+    const refused = await Promise.all([WRONG, WRONG, WRONG, WRONG, WRONG, ""].map(timed));
+    assert.deepEqual(refused.map((r) => r.status), [401, 401, 401, 401, 401, 401]);
+    assert.ok(refused.every((r) => r.ms >= 900), JSON.stringify(refused));
+    const locked = await timed(centre.passkey);
+    assert.equal(locked.status, 429);
+    assert.ok(locked.ms >= 900, JSON.stringify(locked));
   });
 
   await t.test("wrong tries sent at the same moment can't get past the lockout", async () => {

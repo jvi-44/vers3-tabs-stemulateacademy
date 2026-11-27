@@ -61,7 +61,7 @@
       <div class="wrap policy">
         <span class="crumb">Privacy</span>
         <h1>Your privacy</h1>
-        <p class="lead">What this website and STEMulate Academy keep about you, who can see it, how long we keep it, and how to have it removed. Last updated 28 October 2026.</p>
+        <p class="lead">What this website and STEMulate Academy keep about you, who can see it, what our <a href="#stembots">AI helper</a> sends to Google, how long we keep it, and how to have it removed. Last updated 27 November 2026.</p>
         <p>Project STEMulate is run by student volunteers in Singapore, so Singapore's Personal Data Protection Act (PDPA) applies. Questions, or a request to see, correct or delete your details: email <a href="mailto:proj.stemulate@gmail.com">proj.stemulate@gmail.com</a>.</p>
 
         <h2 id="forms">Sign-up forms on this website</h2>
@@ -73,7 +73,7 @@
         </ul>
 
         <h2 id="assistant">The "Ask us" assistant</h2>
-        <p>The "Ask us" chat is switched off for now, so nothing you type on this website goes to an AI service. Before we switch it on, we'll name here the AI service it uses and what that service keeps. When it's on, it answers questions about Project STEMulate from the facts on this website. We won't store your questions or the answers, and it is told never to ask for personal details, so please don't type any. AI answers can be wrong: email us if anything matters.</p>
+        <p>The "Ask us" chat is switched off for now, so nothing you type on this website goes to an AI service. When it's on, its answers will be written by AI from the facts on this website, using Google's Gemini API like the <a href="#stembots">STEMbots in STEMulate Academy</a>. Your question and the chat so far will go from our server to Google with those facts, without cookies or your internet address. Our server won't store your questions or the answers, and the assistant is told never to ask for personal details, so please don't type any. AI answers can be wrong: email us if anything matters.</p>
 
         <h2 id="academy">STEMulate Academy</h2>
         <p>STEMulate Academy is the online learning world for the children at our partner centres. When they sign up, children tick a box to say a parent or teacher said they can join.</p>
@@ -92,8 +92,19 @@
           <li><b>Centre staff</b> can also set a new PIN for a child at their centre who forgot theirs. Whoever sets it could sign in as that child, so every PIN reset is recorded. The staff page also lets them save their list of children as a spreadsheet file, and reminds them not to keep it on a shared device.</li>
           <li><b>The Project STEMulate admin team</b> can see and fix any account. Each time staff or the admin team open the list of children, look at a child's progress, or change or delete an account, we record which centre's passkey did it (or that the admin passkey was used) and when. Looking again within the hour is recorded once. We keep that record for 12 months.</li>
         </ul>
-        <h3>The "Ask STEMbots" lesson helper</h3>
-        <p>The STEMbots lesson helper is switched off for now, so children's questions aren't sent anywhere. Before we switch it on, we'll name here the AI service it uses and what that service keeps. When it's on, only the question, the lesson's topic and the child's school level go to that service to write a reply, never their name or account.</p>
+        <h3 id="stembots">The "Ask a STEMbot" AI helper</h3>
+        <p>In every lesson, a signed-in child can ask a STEMbot for help. The answers are written by AI, using Google's Gemini API. The STEMbots answer in character and the chat doesn't label the answers as AI, so you may want to tell your child. AI answers can be wrong.</p>
+        <p>When your child asks a question, our server sends Google:</p>
+        <ul>
+          <li>The question as typed (up to 500 characters), or the ready-made question they tapped.</li>
+          <li>The last 10 messages of the chat in that lesson, including the STEMbot's earlier answers.</li>
+          <li>The lesson and the part of it they're on, and which STEMbot is answering.</li>
+          <li>Their school level as a group with an age range, such as "Primary 1 or 2 (about 6 to 8 years old)", so the answer suits their age.</li>
+          <li>Our instructions for the STEMbots, for example that the Academy is for primary school children in Singapore, to stick to the lesson, and never to ask for or repeat personal details.</li>
+        </ul>
+        <p>Apart from the school level, nothing from the child's account goes to Google: not their name, username, centre or PIN. The question goes from our server, not your child's device, so Google doesn't get the device's internet address or cookies with it. Whatever your child types is sent as it is, though, so please ask them not to type their name, school or other personal details. Children who "Continue as guest" can't use the helper, so their questions aren't sent to Google.</p>
+        <p>STEMulate Academy doesn't save the questions or the answers. They aren't kept in its database or on the device: the chat is cleared when the lesson is closed or the page is reloaded, so it isn't in "Download my data" or on the staff and admin pages. When the helper is switched off, the STEMbots say they're resting, and nothing is sent.</p>
+        <p>Google handles what it receives under its own <a href="https://aistudio.google.com/docs/terms" target="_blank" rel="noopener">Gemini API terms</a>, which say how Google may keep and use it. Questions about the STEMbots? Email <a href="mailto:proj.stemulate@gmail.com">proj.stemulate@gmail.com</a>.</p>
         <h3>How long, and deleting it</h3>
         <p>An account stays until it is deleted. A child can delete their own account from the Me page, and a parent, guardian or centre can ask us to delete it. Deleting an account removes everything tied to it.</p>
         <h3>Centre passkeys</h3>
@@ -105,6 +116,7 @@
           <li>When you sign up on this website to volunteer, partner with us or start a chapter, what you typed is also emailed to our team through Resend, an email service in the United States. When you ask us to remove your sign-up, we delete that email too.</li>
           <li>This website and STEMulate Academy load their fonts from Google Fonts, which sees your device's IP address. Neither uses advertising or tracking cookies.</li>
           <li>Lesson videos in STEMulate Academy play from YouTube in its privacy-enhanced mode (youtube-nocookie.com). YouTube sees the device's IP address, and once a video plays it may store data on the device.</li>
+          <li>Questions to the STEMbots go from our server to Google's Gemini API, which writes the answers (see <a href="#stembots">"Ask a STEMbot"</a>). Questions to "Ask us" will too, once it's switched on. Google handles them under its own <a href="https://aistudio.google.com/docs/terms" target="_blank" rel="noopener">Gemini API terms</a>.</li>
         </ul>
       </div>
     </section>

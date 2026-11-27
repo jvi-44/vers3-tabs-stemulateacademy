@@ -86,16 +86,27 @@ it, so delete it along with the sign-up when someone asks to be removed.
 
 ## AI chat providers
 
-Both chats are switched off for now. The lesson helper sends the question to
-Google's Gemini once `GEMINI_API_KEY` is set, with the lesson's topic and the
-student's school level, never a name or account. The website's "Ask us" uses
-`GEMINI_SITE_API_KEY` (or `GEMINI_API_KEY` when that isn't set), and its button
-only shows once `ASSISTANT_ON` is true in `website/script.js`;
-`ASSISTANT_DAILY_LIMIT=0` keeps it off on the server too. Google's Gemini API
-terms don't allow services likely to be used by under-18s, and unpaid keys let
-Google use what's sent to improve its products, with people who may read it.
-Decide on a provider and plan that allow it before adding either key (DEPLOY.md
-"AI chat: decide first"), and name it in `website/privacy.html`.
+The lesson helper ("Ask a STEMbot") answers whenever `GEMINI_API_KEY` or
+`GEMINI_API` is set on the Academy (code comments say Render uses `GEMINI_API`;
+no public check shows whether it is set). For each question the server sends
+Google's Gemini API the child's question, the last 10 messages of that lesson's
+chat (the STEMbot's answers too), the lesson and beat, the bot's name, the
+school-level band with its age range and the server's instructions; never the
+name, username, centre or anything else from the account. Nothing filters what
+a child types. The website's "Ask us" uses `GEMINI_SITE_API_KEY` (or the
+Academy's key when that isn't set), and its button only shows once
+`ASSISTANT_ON` is true in `website/script.js`; `ASSISTANT_DAILY_LIMIT=0` keeps
+it off on the server too. Neither chat is stored on our side. On a
+billing-enabled Google project, AI Studio logging (on by default for projects
+created on or after 26 Oct 2026) keeps prompts and answers for up to 55 days
+where the project's owners can read them: check it on the key's project.
+`website/privacy.html` says all this since 27 Nov 2026 (sections "Ask us" and
+"Ask a STEMbot"), and `src/__tests__/website.privacy.test.ts` checks it against
+the server's limits; change the page first if the provider or what's sent
+changes. Google's Gemini API terms don't allow services likely to be used by
+under-18s, on any plan, and unpaid keys let Google use what's sent to improve
+its products, with people who may read it. Decide on a provider and plan that
+allow it (DEPLOY.md "AI chat: decide first").
 
 ## What the PDPA and the children's guidelines ask for
 

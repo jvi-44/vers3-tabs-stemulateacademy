@@ -188,8 +188,9 @@ the admin page (Centres & passkeys), typed or made at random, and sees it once
 (only a hash is kept). Setting a new one, or turning it off, signs everyone out.
 Signed in, staff see their centre's numbers (students, active this week,
 activities done, average progress) and its students' progress, and can reset a
-forgotten PIN. Five wrong passkeys in 15 minutes from one address (or 30 for a
-centre from anywhere) make sign-in wait. Sessions end after an hour unused or 12
+forgotten PIN. Five wrong passkeys in 15 minutes from one address make sign-in
+wait for that address; wrong tries from other addresses never lock a centre out,
+and each refused passkey answers after about a second. Sessions end after an hour unused or 12
 hours after signing in (centre tablets are shared); the staff and admin pages
 also clear themselves after an hour without use, and going back to the Academy
 signs out. The Activity tab keeps, for 12 months, who opened the student list,
