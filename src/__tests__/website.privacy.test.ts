@@ -93,7 +93,7 @@ describe("the privacy page's date", () => {
     const [, day = "", month = "", year = ""] = /Last updated (\d{1,2}) ([A-Z][a-z]+) (\d{4})\./.exec(lead) ?? [];
     const m = MONTHS.indexOf(month);
     expect(m).toBeGreaterThanOrEqual(0);
-    const iso = `${year}-${String(m + 1).padStart(2, "0")}-${day.padStart(2, "0")}`;
+    const iso = new Date(Date.UTC(Number(year), m, Number(day))).toISOString().slice(0, 10);
     expect(iso >= "2026-11-27").toBe(true);
     expect(sitemap).toContain(`<loc>https://projstemulate.com/privacy.html</loc><lastmod>${iso}</lastmod>`);
   });
